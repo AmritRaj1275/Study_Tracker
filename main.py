@@ -12,7 +12,6 @@ def convertTo_integer(duration):
         except ValueError:
             print("Invalid Input.Please try again.")
 
-
 def get_valid_input(prompt):
     while True:
         value=input(prompt).strip()
@@ -25,6 +24,25 @@ def generate_next_id(tasks_list):
         return 1
     highest_id=max(task["id"] for task in tasks_list)
     return highest_id+1
+
+def find_id(tasks_list):
+    while True:
+        value=input("Enter the id:").strip()
+        try:
+            search_id=int(value)
+            if search_id<=0:
+                print("Search id should be greater than 0")
+                continue
+
+            for task in tasks_list:
+                if task.get('id')==search_id:
+                    return search_id                
+            print("Cannot find a task with this ID.")
+
+        except ValueError:
+            print("Invalid Input.Please try again")
+   
+
 
 def add_task(tasks_list):
     title=get_valid_input("Enter the title of the task: ")
@@ -49,7 +67,6 @@ def add_task(tasks_list):
     tasks_list.append(record)
     print(f"Task {task_id} added succesfully.")
 
-
 def display_task(tasks_list):
     if not tasks_list:
         print("You have no assigned tasks.")
@@ -59,6 +76,20 @@ def display_task(tasks_list):
                 print(f"{key}:{value}")
             print("---------")
 
+def mark_task_completed(tasks_list):
+    if not tasks_list:
+        print("There are no tasks assigned.")
+        return
+    display_task(tasks_list)
+    target_id=find_id(tasks_list)
+    for task in tasks_list:
+        if task.get('id')==target_id:
+            task['status']='completed'
+            print(f"Task #{target_id} is marked completed")
+            break
+
+    
+    
 
 def main():
     while True:
@@ -66,7 +97,8 @@ def main():
         print("\n")
         print("1.Add tasks.")
         print("2.Display all tasks.")
-        print("3.Exit the application.")
+        print("3.Mark a task completed.")
+        print("4.Exit the application.")
         choice=input("Enter the choice: ")
 
         match(choice):
@@ -75,6 +107,8 @@ def main():
             case "2":
                 display_task(tasks_list)
             case "3":
+                mark_task_completed(tasks_list)
+            case "4":
                 return
             case _:
                 print("Invalid Choice.")
