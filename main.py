@@ -88,6 +88,23 @@ def mark_task_completed(tasks_list):
             print(f"Task #{target_id} is marked completed")
             break
 
+def delete_task(tasks_list):
+    if not tasks_list:
+        print("You have no assigned tasks.")
+        return
+    display_task(tasks_list)
+    target_id=find_id(tasks_list)
+    choice=input("Are you sure you want to delete this task('yes'/'no'): ").strip().lower()
+    if choice=="yes":
+        for task in tasks_list:
+            if task.get('id')==target_id:
+                tasks_list.remove(task)
+                print(f"Task with id:{target_id} is successfully deleted")
+                break
+    else:
+        print("Deletion Canceled.")
+        return
+
     
     
 
@@ -98,7 +115,8 @@ def main():
         print("1.Add tasks.")
         print("2.Display all tasks.")
         print("3.Mark a task completed.")
-        print("4.Exit the application.")
+        print("4.Delete a task.")
+        print("5.Exit the application.")
         choice=input("Enter the choice: ")
 
         match(choice):
@@ -109,6 +127,8 @@ def main():
             case "3":
                 mark_task_completed(tasks_list)
             case "4":
+                delete_task(tasks_list)
+            case "5":
                 return
             case _:
                 print("Invalid Choice.")
