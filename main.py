@@ -1,5 +1,5 @@
 tasks_list=[]
-next_id=1
+
 
 def convertTo_integer(duration):
     while True:
@@ -15,30 +15,49 @@ def convertTo_integer(duration):
 
 def get_valid_input(prompt):
     while True:
-        try:
-            value=input(prompt).strip()
-            if value:
-                return value
-        except ValueError:
-            print("Input cannot be empty,Please try again.")
+        value=input(prompt).strip()
+        if value:
+            return value
+        print("The input can't be empty.")
+
+def generate_next_id(tasks_list):
+    if not tasks_list:
+        return 1
+    highest_id=max(task["id"] for task in tasks_list)
+    return highest_id+1
 
 def add_task(tasks_list):
     title=get_valid_input("Enter the title of the task: ")
     category=get_valid_input("Enter the subject category of the task:: ")
-    priority=get_valid_input("Enter the priority('low','medium','high'): ")
+
+    while True:
+        priority=get_valid_input("Enter the priority('low','medium','high'): ").lower()
+        if priority in ('low','medium','high'):
+            break
+        print("Priority must be 'low','medium','high'.")
+
     time_required=convertTo_integer("Enter the time duration of the task:")
+    task_id=generate_next_id(tasks_list)
     record={
+        'id':task_id,
         'title':title,
         'category':category,
         'priority':priority,
-        'time_required':time_required
+        'time_required':time_required,
+        'status':'pending'
     }
     tasks_list.append(record)
-    next_id+=1
+    print(f"Task {task_id} added succesfully.")
 
 
 def display_task(tasks_list):
-    pass
+    if not tasks_list:
+        print("You have no assigned tasks.")
+    else:
+        for task in tasks_list:
+            for key,value in task.items():
+                print(f"{key}:{value}")
+            print("---------")
 
 
 def main():
