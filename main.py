@@ -1,4 +1,10 @@
-tasks_list = []
+
+import json
+from pathlib import Path
+
+TASKS_FILE = Path("tasks.json")
+
+
 
 
 def convert_to_minutes(prompt):
@@ -66,6 +72,31 @@ def format_time(total_minutes):
     return f"{hours}:{minutes:02d}"
 
 
+def load_tasks(file_path=TASKS_FILE):
+    if not file_path.exists():
+        return []
+
+    try:
+        with file_path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"Warning: Could not load {file_path.name} ({exc}). Starting fresh.")
+        return []
+
+    if not isinstance(data, list):
+        print(f"Warning: {file_path.name} did not contain a task list. Starting fresh.")
+        return []
+
+    return data
+
+def save_tasks(tasks_list, file_path=TASKS_FILE):
+    try:
+        with file_path.open("w", encoding="utf-8") as file:
+            json.dump(tasks_list, file, indent=2)
+    except OSError as exc:
+        print(f"Warning: Could not save {file_path.name} ({exc}).")
+
+
 def add_task(tasks_list):
     title = get_valid_input("Enter the title of the task: ")
     category = get_valid_input("Enter the subject category of the task: ")
@@ -91,6 +122,7 @@ def add_task(tasks_list):
         "status": "pending",
     }
     tasks_list.append(record)
+    save_tasks(tasks_list)
     print(f"Task {task_id} added successfully.")
 
 
@@ -117,6 +149,7 @@ def mark_task_completed(tasks_list):
     for task in tasks_list:
         if task.get("id") == target_id:
             task["status"] = "completed"
+            save_tasks(tasks_list)
             print(f"Task #{target_id} is marked completed.")
             break
 
@@ -136,6 +169,7 @@ def delete_task(tasks_list):
         for task in tasks_list:
             if task.get("id") == target_id:
                 tasks_list.remove(task)
+                save_tasks(tasks_list)
                 print(f"Task with id:{target_id} is successfully deleted.")
                 break
     else:
@@ -177,7 +211,9 @@ def study_summary(tasks_list):
         print("All caught up.")
 
 
+
 def main():
+    tasks_list = load_tasks()
     while True:
         print("*" * 10, "TASK TRACKER", "*" * 10)
         print()
